@@ -16,7 +16,7 @@ const app = express(); // Express uygulamasını oluşturuyoruz
 app.use(cors());
 
 // JSON body parser → gelen JSON request body'lerini okumamızı sağlar
-app.use(express.json());
+app.use(express.json({ limit: "4mb" }));
 
 // URL encoded parser → form data (x-www-form-urlencoded) verilerini okur
 app.use(express.urlencoded({ extended: true }));

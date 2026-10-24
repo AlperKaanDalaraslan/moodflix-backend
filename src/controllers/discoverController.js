@@ -1,4 +1,4 @@
-const { rankDiscover } = require("../services/discoverAiService");
+const { rankDiscover, interpretPrompt, readPhotoMood } = require("../services/discoverAiService");
 
 async function postDiscoverAi(req, res) {
   const body = req.body && typeof req.body === "object" ? req.body : {};
@@ -27,4 +27,37 @@ async function postDiscoverAi(req, res) {
   }
 }
 
-module.exports = { postDiscoverAi };
+async function postDiscoverInterpret(req, res) {
+  const body = req.body && typeof req.body === "object" ? req.body : {};
+  const prompt = typeof body.prompt === "string" ? body.prompt.trim().slice(0, 280) : "";
+  try {
+    const plan = await interpretPrompt(prompt);
+    res.json({ ok: true, plan });
+  } catch (err) {
+    res.status(500).json({
+      ok: false,
+      message: err instanceof Error ? err.message : "DISCOVER_AI_FAILED",
+    });
+  }
+}
+
+async function postDiscoverPhoto(req, res) {
+  const body = req.body && typeof req.body === "object" ? req.body : {};
+  const image = typeof body.image === "string" ? body.image : "";
+  const locale = typeof body.locale === "string" ? body.locale : "tr-TR";
+  try {
+    const plan = await readPhotoMood(image, locale);
+    res.json({
+      ok: true,
+      sentence: plan?.sentence || null,
+      plan,
+    });
+  } catch (err) {
+    res.status(500).json({
+      ok: false,
+      message: err instanceof Error ? err.message : "PHOTO_READ_FAILED",
+    });
+  }
+}
+
+module.exports = { postDiscoverAi, postDiscoverInterpret, postDiscoverPhoto };
